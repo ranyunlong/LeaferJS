@@ -41,7 +41,8 @@ const pluginExternal = {
     '@leafer-in/export': 'LeaferIN.export',
     '@leafer-in/filter': 'LeaferIN.filter',
     '@leafer-in/color': 'LeaferIN.color',
-    '@leafer-in/resize': 'LeaferIN.resize'
+    '@leafer-in/resize': 'LeaferIN.resize',
+    '@leafer-in/bright': 'LeaferIN.bright'
 }
 
 const LeaferUIExternal = { 
@@ -61,6 +62,29 @@ const LeaferGameExternal = {
     ...LeaferUIExternal,
     ...pluginExternal
 }
+ 
+const LeaferExternal = {    
+    'leafer-ui': LeaferUI, 
+    '@leafer-in/editor': 'LeaferIN.editor',
+    '@leafer-in/text-editor': 'LeaferIN.textEditor',
+    '@leafer-in/viewport': 'LeaferIN.viewport',
+    '@leafer-in/view': 'LeaferIN.view',
+    '@leafer-in/scroll': 'LeaferIN.scroll',
+    '@leafer-in/arrow': 'LeaferIN.arrow',
+    '@leafer-in/html': 'LeaferIN.html',
+    '@leafer-in/flow': 'LeaferIN.flow',
+    '@leafer-in/animate': 'LeaferIN.animate',
+    '@leafer-in/motion-path': 'LeaferIN.motionPath',
+    '@leafer-in/state': 'LeaferIN.state',
+    '@leafer-in/robot': 'LeaferIN.robot',
+    '@leafer-in/find': 'LeaferIN.find',
+    '@leafer-in/export': 'LeaferIN.export',
+    '@leafer-in/filter': 'LeaferIN.filter',
+    '@leafer-in/color': 'LeaferIN.color',
+    '@leafer-in/resize': 'LeaferIN.resize',
+    '@leafer-in/bright': 'LeaferIN.bright'
+}
+
 const inPath = 'src/in/packages'
 const platformPath = 'src/ui/packages/platform'
 const drawPlatformPath = 'src/draw/packages/platform'
@@ -235,14 +259,34 @@ const platform ={
         }
     ],
 
-    'web': {
-        path: 'src/ui',
-        withGlobal: LeaferUI,
-        withMin: 'min',
-        fullGlobal: true,
-        withModule: true,
-        external
-    },
+    'web': [
+        {
+            path: 'src/ui',
+            withGlobal: LeaferUI,
+            withMin: 'min',
+            fullGlobal: true,
+            withModule: true,
+            external
+        },
+        {
+            path: 'src/leafer',
+            withGlobal: LeaferUI,
+            withMin: 'min',
+            withFormat: ['cjs'],
+            fullGlobal: true,
+            withModule: true,
+            external: LeaferExternal
+        },
+        {
+            path: 'src/leafer/packages/platform/worker',
+            withGlobal: LeaferUI,
+            withMin: 'min',
+            withFormat: ['cjs'],
+            fullGlobal: true,
+            withModule: true,
+            external: {...LeaferExternal, '@leafer-ui/worker': LeaferUI, }
+        } 
+    ],
     'worker': {
         path:  platformPath + '/worker',
         withGlobal: LeaferUI,
@@ -263,8 +307,6 @@ const platform ={
         withModule: true,
         external
     },
-
-   
     'in': [
         {
             name: 'editor',
@@ -310,6 +352,14 @@ const platform ={
             name: 'scroll',
             path:  inPath + '/scroll',
             withGlobal: 'LeaferIN.scroll',
+            withMin: 'min',
+            withFormat: ['cjs'],
+            external: pluginExternal
+        },
+        {
+            name: 'scroller',
+            path:  inPath + '/scroller',
+            withGlobal: 'LeaferIN.scroller',
             withMin: 'min',
             withFormat: ['cjs'],
             external: pluginExternal
@@ -385,6 +435,30 @@ const platform ={
             withMin: 'min',
             withFormat: ['cjs'],
             external: pluginExternal
+        },
+        {
+            name: 'bright',
+            path:  inPath+ '/bright',
+            withGlobal: 'LeaferIN.bright',
+            withMin: 'min',
+            withFormat: ['cjs'],
+            external: pluginExternal
+        },
+        {
+            name: 'find',
+            path:  inPath+ '/find',
+            withGlobal: 'LeaferIN.find',
+            withMin: 'min',
+            withFormat: ['cjs'],
+            external: pluginExternal
+        },
+        {
+            name: 'export',
+            path:  inPath+ '/export',
+            withGlobal: 'LeaferIN.export',
+            withMin: 'min',
+            withFormat: ['cjs'],
+            external: pluginExternal
         }
     ],
 } 
@@ -454,7 +528,7 @@ if(isDev) {
         } else {
 
             const input = c.input || c.path + '/src/index.ts'
-            const fileBase = c.path + '/dist/' + (c.name || platformName)
+            const fileBase = c.path + '/' + (c.dist ?? 'dist') + '/' + (c.name || platformName)
             
             const global = c.withGlobal
             const min = c.withMin
